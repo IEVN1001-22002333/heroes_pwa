@@ -1,0 +1,93 @@
+<header class="cabecera border-b-4 border-gi">
+  <div class="relative mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:gap-4">
+    <app-bola [estrellas]="4" class="size-11 shrink-0 drop-shadow-[0_2px_8px_rgba(255,201,60,0.55)] sm:size-12" />
+    <div class="min-w-0">
+      <h1 class="font-display text-xl leading-tight text-balance text-bola sm:text-3xl">Héroes de Dragon Ball</h1>
+      <p class="mt-1 hidden text-sm text-cielo sm:block">Raza, afiliación, ki y transformaciones de cada guerrero.</p>
+    </div>
+
+    <!-- las siete esferas -->
+    <div class="pointer-events-none hidden flex-1 items-center justify-center gap-1.5 lg:flex" aria-hidden="true">
+      @for (n of [1, 2, 3, 4, 5, 6, 7]; track n) {
+        <app-bola [estrellas]="n" class="size-9 opacity-90" />
+      }
+    </div>
+
+    @if (pwa.visible()) {
+      <button type="button" class="boton boton-gi ml-auto shrink-0 gap-2" (click)="instalar()" aria-label="Instalar la app">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+        </svg>
+        <span class="sm:hidden">Instalar</span>
+        <span class="hidden sm:inline">Instalar app</span>
+      </button>
+    }
+  </div>
+</header>
+
+@if (sinConexion()) {
+  <div class="bg-bola px-4 py-2 text-center text-sm font-semibold" role="status">
+    Sin conexión: verás los últimos datos guardados.
+  </div>
+}
+
+@if (hayVersionNueva()) {
+  <div class="flex flex-wrap items-center justify-center gap-3 bg-cielo px-4 py-2 text-sm font-semibold" role="status">
+    Hay una versión nueva de la app.
+    <button type="button" class="boton !min-h-8 !px-3 !py-0.5 text-sm" (click)="actualizar()">Actualizar</button>
+  </div>
+}
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-sm text-tinta/70">
+  Datos de <a href="https://dragonball-api.com" target="_blank" rel="noopener" class="font-semibold underline">dragonball-api.com</a>
+</footer>
+
+<!-- Instrucciones cuando el navegador no ofrece el aviso automático -->
+<dialog #dialogoIos class="detalle !w-[min(28rem,calc(100vw-1.5rem))]" aria-labelledby="titulo-ios">
+  <div class="aura flex h-28 items-center justify-center">
+    <app-bola [estrellas]="4" class="size-16" />
+  </div>
+  <div class="flex flex-col gap-4 p-5">
+    <h2 id="titulo-ios" class="font-display text-xl">Instala la app</h2>
+    @switch (pwa.guia()) {
+      @case ('ios') {
+        <ol class="flex list-decimal flex-col gap-2 pl-5 leading-relaxed marker:font-bold">
+          <li>Abre esta página en <strong>Safari</strong>.</li>
+          <li>Toca <strong>Compartir</strong> (el cuadro con la flecha hacia arriba).</li>
+          <li>Elige <strong>Añadir a pantalla de inicio</strong> y toca <strong>Añadir</strong>.</li>
+        </ol>
+      }
+      @case ('safari-mac') {
+        <ol class="flex list-decimal flex-col gap-2 pl-5 leading-relaxed marker:font-bold">
+          <li>En la barra de menús de Safari abre <strong>Archivo</strong>.</li>
+          <li>Elige <strong>Añadir al Dock…</strong> y confirma.</li>
+        </ol>
+      }
+      @case ('firefox-movil') {
+        <ol class="flex list-decimal flex-col gap-2 pl-5 leading-relaxed marker:font-bold">
+          <li>Abre el menú <strong>⋮</strong> de Firefox.</li>
+          <li>Elige <strong>Instalar</strong> (o <strong>Añadir a pantalla de inicio</strong>).</li>
+        </ol>
+      }
+      @case ('firefox-pc') {
+        <p class="leading-relaxed">Firefox de escritorio no permite instalar apps web. Abre esta página en <strong>Chrome</strong> o <strong>Edge</strong> y pulsa de nuevo <strong>Instalar app</strong>.</p>
+      }
+      @case ('chromium') {
+        <ol class="flex list-decimal flex-col gap-2 pl-5 leading-relaxed marker:font-bold">
+          <li>Busca el icono de instalar al final de la barra de direcciones, o abre el menú <strong>⋮</strong>.</li>
+          <li>Elige <strong>Instalar Héroes de Dragon Ball</strong> (en el móvil, <strong>Añadir a pantalla de inicio</strong>).</li>
+        </ol>
+        <p class="rounded-lg bg-fondo p-3 text-sm leading-relaxed">Si no aparece, la página debe abrirse por <strong>HTTPS</strong> o <strong>localhost</strong>, con la versión de producción (no con <code>npm start</code>).</p>
+      }
+      @default {
+        <p class="leading-relaxed">Abre el menú de tu navegador y busca <strong>Instalar app</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
+      }
+    }
+    <button type="button" class="boton" (click)="cerrarIos()">Entendido</button>
+  </div>
+</dialog>

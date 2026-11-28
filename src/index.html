@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Héroes de Dragon Ball</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Explora a los personajes de Dragon Ball: raza, afiliación, ki, planeta de origen y transformaciones."
+    />
+    <meta name="theme-color" content="#0F1E4A" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Héroes DB" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="icons/maskable-192x192.png" />
+    <script>
+      // guarda el aviso de instalación; Angular puede arrancar después de que llegue
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__pwaPrompt = e;
+        window.dispatchEvent(new Event('pwa-prompt-ready'));
+      });
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript>Esta aplicación necesita JavaScript para funcionar.</noscript>
+  </body>
+</html>

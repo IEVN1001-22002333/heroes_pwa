@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "@fontsource/dela-gothic-one/latin-400.css";
+@import "@fontsource-variable/figtree";
+
+/* Paleta: azul marino (texto y cabecera), naranja del gi como acento, y tonos suaves de cielo y naranja. */
+@theme {
+  --color-gi: #F26B1D;
+  --color-gi-suave: #FDEBDD;
+  --color-tinta: #0F1E4A;
+  --color-cielo: #8FD3F4;
+  --color-cielo-suave: #EAF4FA;
+  --color-bola: #FFC93C;
+  --color-fondo: #F5F6FA;
+  --color-estrella: #C0182E;
+  --font-display: "Dela Gothic One", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-fondo); }
+  body {
+    background: linear-gradient(180deg, var(--color-cielo-suave), var(--color-fondo) 22rem) no-repeat var(--color-fondo);
+    padding-bottom: env(safe-area-inset-bottom);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 2px; }
+  .cabecera :focus-visible { outline-color: var(--color-bola); }
+  /* con la ficha abierta, que no se mueva la página de atrás */
+  body:has(dialog[open]) { overflow: hidden; }
+}
+
+@layer components {
+  .cabecera {
+    position: relative;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top);
+    background:
+      repeating-conic-gradient(from 0deg at 88% 130%, color-mix(in srgb, var(--color-bola) 13%, transparent) 0 5deg, transparent 5deg 12deg),
+      radial-gradient(48rem 14rem at 88% -50%, color-mix(in srgb, var(--color-gi) 60%, transparent), transparent 70%),
+      radial-gradient(28rem 12rem at 0% 130%, color-mix(in srgb, var(--color-cielo) 24%, transparent), transparent 70%),
+      var(--color-tinta);
+  }
+
+  /* cielo con resplandor dorado detrás del personaje */
+  .aura {
+    background:
+      radial-gradient(closest-side at 50% 80%, color-mix(in srgb, var(--color-bola) 60%, transparent), transparent 90%),
+      linear-gradient(180deg, var(--color-cielo), var(--color-cielo-suave));
+  }
+
+  /* color del chip según la raza */
+  .chip[data-raza*="saiyan" i] { background: #FDE0C8; }
+  .chip[data-raza*="namek" i] { background: #D6F0D2; }
+  .chip[data-raza*="human" i] { background: #D9ECF9; }
+  .chip[data-raza*="frieza" i] { background: #E8DDF5; }
+  .chip[data-raza*="android" i] { background: #DDE3EA; }
+  .chip[data-raza*="god" i], .chip[data-raza*="angel" i] { background: #FFEFB8; }
+  .chip[data-raza*="evil" i], .chip[data-raza*="majin" i] { background: #F9D3D8; }
+
+  .tarjeta { transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .tarjeta:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-gi);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--color-tinta) 16%, transparent);
+  }
+  .tarjeta-img { transition: scale 0.25s; }
+  .tarjeta:hover .tarjeta-img { scale: 1.06; }
+
+  .shimmer {
+    background: linear-gradient(100deg, #fff 30%, color-mix(in srgb, var(--color-cielo) 30%, white) 50%, #fff 70%) 0 0 / 200% 100%;
+    animation: brillo 1.4s linear infinite;
+  }
+  @keyframes brillo { to { background-position: -200% 0; } }
+
+  .boton-gi {
+    color: var(--color-tinta);
+    font-weight: 700;
+    background: var(--color-gi);
+    border-color: var(--color-bola);
+  }
+  .boton-gi:hover { background: var(--color-bola); }
+
+  .panel {
+    background: #fff;
+    border: 1px solid color-mix(in srgb, var(--color-tinta) 15%, white);
+    border-radius: 0.75rem;
+  }
+
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-tinta);
+    border: 1px solid var(--color-tinta);
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+  .boton:hover { background: color-mix(in srgb, var(--color-tinta) 85%, white); }
+  .boton-claro {
+    color: var(--color-tinta);
+    background: #fff;
+    border-color: color-mix(in srgb, var(--color-tinta) 30%, white);
+  }
+  .boton-claro:hover { background: var(--color-fondo); }
+
+  .campo {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--color-tinta);
+    background: #fff;
+    border: 1px solid color-mix(in srgb, var(--color-tinta) 30%, white);
+    border-radius: 0.5rem;
+  }
+  .campo::placeholder { color: color-mix(in srgb, var(--color-tinta) 55%, white); }
+
+  .chip {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--color-fondo);
+    border-radius: 999px;
+  }
+
+  dialog.detalle {
+    width: min(44rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    color: var(--color-tinta);
+    background: #fff;
+    border: 1px solid color-mix(in srgb, var(--color-tinta) 15%, white);
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 50px color-mix(in srgb, var(--color-tinta) 28%, transparent);
+  }
+  dialog.detalle::backdrop {
+    background: color-mix(in srgb, var(--color-tinta) 60%, transparent);
+    backdrop-filter: blur(3px);
+  }
+  dialog.detalle[open] { animation: entra 0.18s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

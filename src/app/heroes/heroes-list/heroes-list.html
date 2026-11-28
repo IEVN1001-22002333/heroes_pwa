@@ -1,0 +1,217 @@
+<section class="mx-auto max-w-7xl px-4 py-8">
+
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 class="font-display text-2xl leading-tight sm:text-4xl">Elige a tu guerrero</h2>
+      <p class="mt-1 text-tinta/70">Busca por nombre y filtra por raza o afiliación.</p>
+    </div>
+    @if (!cargando() && !error()) {
+      <dl class="flex gap-2 text-center">
+        <div class="rounded-lg bg-tinta px-4 py-2 text-white">
+          <dd class="font-display text-xl text-bola">{{ heroes().length }}</dd>
+          <dt class="text-xs">personajes</dt>
+        </div>
+        <div class="rounded-lg bg-white px-4 py-2 ring-1 ring-tinta/15">
+          <dd class="font-display text-xl text-gi">{{ razas().length }}</dd>
+          <dt class="text-xs">razas</dt>
+        </div>
+        <div class="rounded-lg bg-white px-4 py-2 ring-1 ring-tinta/15">
+          <dd class="font-display text-xl text-gi">{{ afiliaciones().length }}</dd>
+          <dt class="text-xs">bandos</dt>
+        </div>
+      </dl>
+    }
+  </div>
+
+  <!-- Filtros -->
+  <div class="panel mb-6 p-4 shadow-sm backdrop-blur sm:p-5 md:sticky md:top-2 md:z-10 md:!bg-white/90">
+    <div class="grid items-end gap-4 md:grid-cols-[2fr_1fr_1fr_auto]">
+      <div>
+        <label for="filtro-nombre" class="mb-1 block text-sm font-semibold">Buscar por nombre</label>
+        <div class="relative">
+          <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-tinta/55"
+            fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+          <input id="filtro-nombre" name="filtro-nombre" [(ngModel)]="listFilter" type="search"
+            class="campo !pl-10" placeholder="Goku, Vegeta, Piccolo" autocomplete="off">
+        </div>
+      </div>
+      <div>
+        <label for="filtro-raza" class="mb-1 block text-sm font-semibold">Raza</label>
+        <select id="filtro-raza" name="filtro-raza" [(ngModel)]="raza" class="campo">
+          <option value="">Todas</option>
+          @for (r of razas(); track r) {
+            <option [value]="r">{{ r }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="filtro-afiliacion" class="mb-1 block text-sm font-semibold">Afiliación</label>
+        <select id="filtro-afiliacion" name="filtro-afiliacion" [(ngModel)]="afiliacion" class="campo">
+          <option value="">Todas</option>
+          @for (a of afiliaciones(); track a) {
+            <option [value]="a">{{ a }}</option>
+          }
+        </select>
+      </div>
+      <button type="button" (click)="showImage()" class="boton boton-claro" [attr.aria-pressed]="muestraImage">
+        {{ muestraImage ? 'Ocultar' : 'Mostrar' }} imágenes
+      </button>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <p class="mb-4 font-semibold" role="status">Cargando personajes…</p>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+      @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+        <div class="panel shimmer h-72"></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="panel flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center" role="alert">
+      <div class="flex-1">
+        <h2 class="text-lg font-bold">No se pudo cargar la lista</h2>
+        <p class="mt-1">No hubo respuesta de dragonball-api.com. Revisa tu conexión e inténtalo otra vez.</p>
+      </div>
+      <button type="button" class="boton" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else {
+    @let visibles = heroes() | heroesFilter: listFilter : raza : afiliacion;
+
+    <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p class="font-semibold" role="status">Mostrando {{ visibles.length }} de {{ heroes().length }} personajes</p>
+      @if (hayFiltros) {
+        <button type="button" class="boton boton-claro !min-h-9 !py-1 text-sm" (click)="limpiar()">Quitar filtros</button>
+      }
+    </div>
+
+    @if (visibles.length === 0) {
+      <div class="panel flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center">
+        <p class="flex-1">Ningún personaje coincide con tu búsqueda. Quita algún filtro para ver más.</p>
+        <button type="button" class="boton" (click)="limpiar()">Quitar filtros</button>
+      </div>
+    } @else {
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (h of visibles; track h.id) {
+          <article class="panel tarjeta relative flex flex-col overflow-hidden">
+            @if (muestraImage) {
+              <div class="aura relative h-52">
+              <span class="absolute left-3 top-3 z-[1] rounded-md bg-tinta/85 px-2 py-0.5 text-xs font-bold text-bola">#{{ h.id }}</span>
+                @if (fallaron().has(h.id) || !h.imagen) {
+                  <app-bola [estrellas]="(h.id % 7) + 1" class="absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2" />
+                } @else {
+                  <img [src]="h.imagen" alt="" loading="lazy" decoding="async" (error)="falla(h.id)"
+                    class="tarjeta-img absolute bottom-0 left-1/2 max-h-full max-w-[88%] -translate-x-1/2 object-contain">
+                }
+              </div>
+            }
+            <div class="flex flex-1 flex-col gap-2 p-4">
+              <h2 class="text-lg font-bold leading-snug text-balance">
+                <!-- el botón se estira sobre toda la tarjeta, así toda ella abre la ficha -->
+                <button type="button" (click)="abrir(h)"
+                  class="text-left after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-tinta">
+                  {{ h.nombre }}
+                </button>
+              </h2>
+              <div class="flex flex-wrap gap-2">
+                @if (h.race) { <span class="chip" [attr.data-raza]="h.race">{{ h.race }}</span> }
+                @if (h.affiliation) { <span class="chip !bg-cielo-suave">{{ h.affiliation }}</span> }
+              </div>
+              <p class="mt-auto flex items-center gap-2 border-t border-tinta/10 pt-3 text-sm">
+                <span class="rounded bg-tinta px-1.5 py-0.5 text-xs font-bold text-bola">Ki</span>
+                <span class="font-semibold break-words">{{ h.ki || 'Sin dato' }}</span>
+              </p>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</section>
+
+<!-- Ficha del personaje -->
+<dialog #dialogo class="detalle" aria-labelledby="titulo-ficha" (close)="cerrado()" (click)="clicEnDialogo($event)">
+  @if (seleccionado(); as h) {
+    <div class="aura relative h-64">
+      @if (fallaron().has(h.id) || !h.imagen) {
+        <app-bola [estrellas]="(h.id % 7) + 1" class="absolute left-1/2 top-1/2 size-28 -translate-x-1/2 -translate-y-1/2" />
+      } @else {
+        <img [src]="h.imagen" [alt]="'Ilustración de ' + h.nombre" (error)="falla(h.id)"
+          class="absolute bottom-0 left-1/2 max-h-full max-w-[80%] -translate-x-1/2 object-contain">
+      }
+      <button type="button" class="boton boton-claro absolute right-3 top-3" (click)="cerrar()">Cerrar</button>
+    </div>
+
+    <div class="flex flex-col gap-5 p-5 sm:p-6">
+      <div>
+        <h2 id="titulo-ficha" class="font-display text-2xl leading-tight text-balance">{{ h.nombre }}</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          @if (h.race) { <span class="chip" [attr.data-raza]="h.race">{{ h.race }}</span> }
+          @if (h.affiliation) { <span class="chip !bg-cielo-suave">{{ h.affiliation }}</span> }
+          @if (h.gender) { <span class="chip">{{ h.gender }}</span> }
+        </div>
+      </div>
+
+      <dl class="grid grid-cols-2 gap-3">
+        <div class="rounded-lg border-l-4 border-gi bg-fondo p-3">
+          <dt class="text-sm text-tinta/70">Ki</dt>
+          <dd class="font-bold break-words">{{ h.ki || 'Sin dato' }}</dd>
+        </div>
+        <div class="rounded-lg border-l-4 border-gi bg-fondo p-3">
+          <dt class="text-sm text-tinta/70">Ki máximo</dt>
+          <dd class="font-bold break-words">{{ h.maxKi || 'Sin dato' }}</dd>
+        </div>
+      </dl>
+
+      @if (h.description) {
+        <p class="max-w-prose leading-relaxed">{{ h.description }}</p>
+      }
+
+      @if (cargandoDetalle()) {
+        <p role="status" class="font-semibold">Cargando planeta y transformaciones…</p>
+      } @else if (errorDetalle()) {
+        <div class="flex flex-wrap items-center gap-3" role="alert">
+          <p class="flex-1">No se pudo cargar el planeta ni las transformaciones.</p>
+          <button type="button" class="boton" (click)="cargarDetalle(h.id)">Reintentar</button>
+        </div>
+      } @else if (detalle(); as d) {
+        @if (d.planeta) {
+          <div class="flex items-center gap-4 rounded-lg bg-fondo p-3">
+            @if (d.planeta.imagen) {
+              <img [src]="d.planeta.imagen" alt="" loading="lazy" class="size-14 shrink-0 object-contain">
+            }
+            <div>
+              <p class="text-sm text-tinta/70">Planeta de origen</p>
+              <p class="font-bold">{{ d.planeta.nombre }}</p>
+              @if (d.planeta.destruido) { <p class="text-sm font-semibold text-estrella">Planeta destruido</p> }
+            </div>
+          </div>
+        }
+
+        @if (d.transformaciones.length > 0) {
+          <div>
+            <h3 class="text-lg font-bold">Transformaciones ({{ d.transformaciones.length }})</h3>
+            <ul class="mt-3 flex gap-3 overflow-x-auto pb-3">
+              @for (t of d.transformaciones; track t.id) {
+                <li class="flex w-28 shrink-0 flex-col overflow-hidden rounded-lg border border-tinta/15 bg-white">
+                  <div class="flex h-24 items-end justify-center bg-cielo-suave">
+                    @if (t.imagen) {
+                      <img [src]="t.imagen" alt="" loading="lazy" class="max-h-full max-w-full object-contain">
+                    }
+                  </div>
+                  <div class="p-2">
+                    <p class="text-sm font-semibold leading-tight">{{ t.nombre }}</p>
+                    <p class="mt-1 text-xs text-tinta/70 break-words">Ki: {{ t.ki || 'Sin dato' }}</p>
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <p>Este personaje no tiene transformaciones registradas.</p>
+        }
+      }
+    </div>
+  }
+</dialog>
