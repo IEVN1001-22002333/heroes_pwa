@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build"
+  publish = "dist/dragonball-heroes/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# que cualquier ruta cargue la app (SPA)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# el service worker nunca debe quedarse en caché
+[[headers]]
+  for = "/ngsw-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
